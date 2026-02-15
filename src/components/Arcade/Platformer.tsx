@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Trophy, AlertTriangle, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
+import { soundManager } from '../../utils/soundManager';
 
 interface PlatformerProps {
   onGameOver: (score: number, won: boolean) => void;
@@ -59,13 +60,18 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
   const reqRef = useRef<number>();
   const scoreRef = useRef(0);
   const timeRef = useRef(120);
-  const entitiesRef = useRef([...LEVEL_DATA]); // Mutable copy for coins
+  const entitiesRef = useRef<any[]>([]); // Mutable copy for coins
   const particlesRef = useRef<any[]>([]); // Particle System
   const gameIntervalRef = useRef<any>(null); // To clear game timer
   const gameOverTimeoutRef = useRef<any>(null);
+  const gameActiveRef = useRef(true);
 
   // Init
   useEffect(() => {
+    gameActiveRef.current = true;
+    // Deep copy level data to prevent mutation of global constant across restarts
+    entitiesRef.current = JSON.parse(JSON.stringify(LEVEL_DATA));
+
     // Generate endless runner style platforms
     let lastX = 800;
     for(let i=0; i<100; i++) { // More level
@@ -99,10 +105,12 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
       });
     }, 1000);
     return () => {
+        gameActiveRef.current = false;
         clearInterval(timer);
         if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
         if (reqRef.current) cancelAnimationFrame(reqRef.current);
         if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+        soundManager.stopAll();
     };
   }, []);
 
@@ -160,6 +168,7 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
           if (active && playerRef.current.grounded) {
               playerRef.current.vy = JUMP_FORCE;
               playerRef.current.grounded = false;
+              if (gameActiveRef.current) soundManager.playJump();
           }
           keysRef.current.jump = active;
       }
@@ -216,6 +225,7 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
 
     // Death check (fall)
     if (player.y > CANVAS_HEIGHT + 100) {
+        if (gameActiveRef.current) soundManager.playDie();
         handleGameOver(false);
         return;
     }
@@ -243,10 +253,12 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
                   setScore(scoreRef.current);
                   entitiesRef.current.splice(i, 1);
                   i--;
+                  if (gameActiveRef.current) soundManager.playCoin();
                   continue;
               }
               // Spike
               if (type === 1) {
+                  if (gameActiveRef.current) soundManager.playDie();
                   handleGameOver(false);
                   return;
               }
@@ -278,10 +290,14 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
   };
 
   const handleGameOver = (win: boolean) => {
+    gameActiveRef.current = false;
     setGameOver(true);
     setGameWon(win);
+    if (win) soundManager.playWin();
+    else soundManager.playGameOver();
+    
     if (reqRef.current) cancelAnimationFrame(reqRef.current);
-    if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
+    if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
     gameOverTimeoutRef.current = setTimeout(() => {
         onGameOver(scoreRef.current + (win ? 1000 : 0), win);
     }, 1500);

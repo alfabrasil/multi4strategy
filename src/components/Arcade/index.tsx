@@ -5,6 +5,7 @@ import PacCrypto from './PacCrypto';
 import BubbleCrypto from './BubbleCrypto';
 import CandyCrypto from './CandyCrypto';
 import Platformer from './Platformer';
+import { soundManager } from '../../utils/soundManager';
 
 interface ArcadeScreenProps {
   user: any;
@@ -17,6 +18,45 @@ interface ArcadeScreenProps {
 const ArcadeScreen: React.FC<ArcadeScreenProps> = ({ user, setUser, activeGame, setActiveGame, t }) => {
   const [gameResult, setGameResult] = React.useState<{title: string, msg: string, prize: number} | null>(null);
   const gameActiveRef = React.useRef(false);
+
+  // Init Audio on first interaction
+  React.useEffect(() => {
+    const unlockAudio = () => {
+        soundManager.init();
+        window.removeEventListener('click', unlockAudio);
+        window.removeEventListener('touchstart', unlockAudio);
+    };
+    window.addEventListener('click', unlockAudio);
+    window.addEventListener('touchstart', unlockAudio);
+    return () => {
+        window.removeEventListener('click', unlockAudio);
+        window.removeEventListener('touchstart', unlockAudio);
+    };
+  }, []);
+
+  // Daily Credits Reset Logic
+  React.useEffect(() => {
+    const checkDailyReset = () => {
+        const today = new Date().toDateString();
+        const lastReset = localStorage.getItem('m4s_arcade_last_reset');
+        
+        if (lastReset !== today) {
+            // New day detected
+            setUser((prev: any) => ({
+                ...prev,
+                arcadeCredits: Math.max(prev.arcadeCredits, 4) // Ensure at least 4 credits, keep more if bought
+            }));
+            localStorage.setItem('m4s_arcade_last_reset', today);
+            // Optional: Notify user
+            // alert("Daily Login Bonus: Arcade Credits refilled to 4!");
+        }
+    };
+    checkDailyReset();
+    
+    // Check every minute just in case user leaves tab open overnight
+    const interval = setInterval(checkDailyReset, 60000);
+    return () => clearInterval(interval);
+  }, [setUser]);
 
   const handleBuyCredits = () => {
     if (user.m4sBalance < 100) {
@@ -61,7 +101,9 @@ const ArcadeScreen: React.FC<ArcadeScreenProps> = ({ user, setUser, activeGame, 
   };
 
   const handleGameOver = React.useCallback((score: number, won: boolean) => {
-    if (!gameActiveRef.current) return;
+    // Double check active state
+    if (!gameActiveRef.current) return; 
+    
     gameActiveRef.current = false;
 
     let prize = 0;
@@ -177,11 +219,27 @@ const ArcadeScreen: React.FC<ArcadeScreenProps> = ({ user, setUser, activeGame, 
           <div className="absolute top-0 right-0 p-2 opacity-10"><Coins size={64} className="text-[#39FF14]" /></div>
           
           <div className="flex items-center space-x-2 z-10">
-             <div className="bg-black/50 px-3 py-1 rounded-full border border-[#39FF14]/30 text-[#39FF14] font-mono text-sm flex items-center">
+             <div className="bg-black/50 px-3 py-1 rounded-full border border-[#39FF14]/30 text-[#39FF14] font-mono text-sm flex items-center group relative cursor-help">
                 Credits: <span className="text-white ml-1 font-bold">{user.arcadeCredits}</span>
+                {/* Debug Tooltip */}
+                <div className="absolute top-full mt-2 left-0 w-48 bg-black/90 border border-white/10 p-2 rounded text-[10px] text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+                    Refills to 4 daily.
+                </div>
              </div>
              <button onClick={handleBuyCredits} className="text-[10px] bg-[#B026FF] text-white px-3 py-1.5 rounded-full font-bold hover:bg-purple-600 flex items-center shadow-[0_0_10px_#B026FF]">
                 <Plus size={10} className="mr-1"/> BUY (100 M4S)
+             </button>
+             {/* Dev Debug Button */}
+             <button 
+                onClick={() => {
+                    localStorage.removeItem('m4s_arcade_last_reset');
+                    alert("Debug: Day reset! Refresh or wait for auto-check to get 4 credits.");
+                    window.location.reload();
+                }}
+                className="w-6 h-6 rounded-full bg-gray-800 text-gray-500 flex items-center justify-center border border-white/5 hover:text-white hover:border-white/20 ml-2"
+                title="Debug: Simulate New Day"
+             >
+                <span className="text-[10px]">⏩</span>
              </button>
           </div>
           

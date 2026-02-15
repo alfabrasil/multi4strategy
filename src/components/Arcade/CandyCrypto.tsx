@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Trophy, AlertTriangle, Bitcoin, Coins, Gem, Wallet, Zap } from 'lucide-react';
+import { soundManager } from '../../utils/soundManager';
 
 interface CandyCryptoProps {
   onGameOver: (score: number, won: boolean) => void;
@@ -42,9 +43,12 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
   const scoreRef = useRef(0);
   const timeRef = useRef(TIME_LIMIT);
   const gameIntervalRef = useRef<any>(null);
+  const gameOverTimeoutRef = useRef<any>(null);
+  const gameActiveRef = useRef(true);
   
   // Initialize Board
   useEffect(() => {
+    gameActiveRef.current = true;
     initBoard();
     
     // Countdown
@@ -59,8 +63,11 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
       });
     }, 1000);
     return () => {
+        gameActiveRef.current = false;
         clearInterval(timer);
         if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
+        if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+        soundManager.stopAll();
     };
   }, []);
 
@@ -155,6 +162,7 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
       const temp = gridRef.current[r1][c1];
       gridRef.current[r1][c1] = gridRef.current[r2][c2];
       gridRef.current[r2][c2] = temp;
+      soundManager.playSwap();
       
       // Update UI
       setGrid([...gridRef.current.map(r => [...r])]);
@@ -162,6 +170,8 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
       await new Promise(resolve => setTimeout(resolve, ANIMATION_DURATION));
       
       // Check Matches
+      if (!gameActiveRef.current) return;
+      
       const matches = findMatches();
       if (matches.length > 0) {
           await processMatches(matches);
@@ -170,6 +180,7 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
           const temp2 = gridRef.current[r1][c1];
           gridRef.current[r1][c1] = gridRef.current[r2][c2];
           gridRef.current[r2][c2] = temp2;
+          if (gameActiveRef.current) soundManager.playError(); // Invalid swap
           setGrid([...gridRef.current.map(r => [...r])]);
           setIsProcessing(false);
       }
@@ -211,6 +222,8 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
   };
 
   const processMatches = async (matches: {r: number, c: number}[]) => {
+      if (!gameActiveRef.current) return;
+      
       // Remove matches
       matches.forEach(m => {
           gridRef.current[m.r][m.c] = -1; // Empty
@@ -219,14 +232,18 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
       
       scoreRef.current += matches.length * 10;
       setScore(scoreRef.current);
+      if (gameActiveRef.current) soundManager.playMatch();
       
       await new Promise(resolve => setTimeout(resolve, ANIMATION_DURATION));
+      if (!gameActiveRef.current) return;
       
       // Gravity
       await applyGravity();
   };
 
   const applyGravity = async () => {
+      if (!gameActiveRef.current) return;
+      
       let moved = false;
       
       for (let c = 0; c < BOARD_SIZE; c++) {
@@ -257,6 +274,8 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
       
       if (moved) {
           await new Promise(resolve => setTimeout(resolve, ANIMATION_DURATION));
+          if (!gameActiveRef.current) return;
+          
           const newMatches = findMatches();
           if (newMatches.length > 0) {
               await processMatches(newMatches);
@@ -269,10 +288,15 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
   };
 
   const handleGameOver = (win: boolean) => {
+    gameActiveRef.current = false;
     setGameOver(true);
     setGameWon(win);
+    if (win) soundManager.playWin();
+    else soundManager.playGameOver();
+
     if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
-    setTimeout(() => {
+    if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+    gameOverTimeoutRef.current = setTimeout(() => {
         onGameOver(scoreRef.current, win);
     }, 1500);
   };

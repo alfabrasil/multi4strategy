@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Trophy, AlertTriangle, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
+import { soundManager } from '../../utils/soundManager';
 
 interface PacCryptoProps {
   onGameOver: (score: number, won: boolean) => void;
@@ -64,10 +65,13 @@ const PacCrypto: React.FC<PacCryptoProps> = ({ onGameOver, onClose }) => {
   const timeRef = useRef(120);
   const lastTimeRef = useRef(Date.now());
   const gameIntervalRef = useRef<any>(null);
+  const gameOverTimeoutRef = useRef<any>(null);
+  const gameActiveRef = useRef(true);
 
 
   // Countdown
   useEffect(() => {
+    gameActiveRef.current = true;
     const timer = setInterval(() => {
       setStartCount(prev => {
         if (prev <= 1) {
@@ -79,9 +83,12 @@ const PacCrypto: React.FC<PacCryptoProps> = ({ onGameOver, onClose }) => {
       });
     }, 1000);
     return () => {
+        gameActiveRef.current = false;
         clearInterval(timer);
         if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
         if (reqRef.current) cancelAnimationFrame(reqRef.current);
+        if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+        soundManager.stopAll();
     };
   }, []);
 
@@ -170,10 +177,12 @@ const PacCrypto: React.FC<PacCryptoProps> = ({ onGameOver, onClose }) => {
         map[py][px] = 9; // Empty
         scoreRef.current += 10;
         setScore(scoreRef.current);
+        if (gameActiveRef.current) soundManager.playWaka();
     } else if (map[py] && map[py][px] === 2) {
         map[py][px] = 9;
         scoreRef.current += 50;
         setScore(scoreRef.current);
+        if (gameActiveRef.current) soundManager.playEatGhost(); // Using eat ghost sound for powerup
         // Power mode logic could go here (make ghosts edible)
     }
 
@@ -221,11 +230,16 @@ const PacCrypto: React.FC<PacCryptoProps> = ({ onGameOver, onClose }) => {
   };
 
   const handleGameOver = (win: boolean) => {
+    gameActiveRef.current = false;
     setGameOver(true);
     setGameWon(win);
+    if (win) soundManager.playWin();
+    else soundManager.playGameOver();
+    
     if (reqRef.current) cancelAnimationFrame(reqRef.current);
     if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
-    setTimeout(() => {
+    if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+    gameOverTimeoutRef.current = setTimeout(() => {
         onGameOver(scoreRef.current, win);
     }, 1500);
   };

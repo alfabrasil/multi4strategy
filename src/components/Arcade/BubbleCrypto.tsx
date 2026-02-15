@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Trophy, AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { soundManager } from '../../utils/soundManager';
 
 interface BubbleCryptoProps {
   onGameOver: (score: number, won: boolean) => void;
@@ -41,9 +42,12 @@ const BubbleCrypto: React.FC<BubbleCryptoProps> = ({ onGameOver, onClose }) => {
   const shotsFiredRef = useRef(0);
   const rowsAddedRef = useRef(0);
   const gameIntervalRef = useRef<any>(null);
+  const gameOverTimeoutRef = useRef<any>(null);
+  const gameActiveRef = useRef(true);
 
   // Init Grid
   useEffect(() => {
+    gameActiveRef.current = true;
     const rows = [];
     for (let r = 0; r < GRID_ROWS; r++) {
       const row = [];
@@ -71,8 +75,11 @@ const BubbleCrypto: React.FC<BubbleCryptoProps> = ({ onGameOver, onClose }) => {
       });
     }, 1000);
     return () => {
+        gameActiveRef.current = false;
         clearInterval(timer);
         if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
+        if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+        soundManager.stopAll();
     };
   }, []);
 
@@ -113,7 +120,7 @@ const BubbleCrypto: React.FC<BubbleCryptoProps> = ({ onGameOver, onClose }) => {
   };
 
   const shootBubble = () => {
-    if (projectileRef.current) return; // Already shooting
+    if (projectileRef.current || !gameActiveRef.current) return; // Already shooting
     
     const angle = shooterAngleRef.current;
     projectileRef.current = {
@@ -127,6 +134,7 @@ const BubbleCrypto: React.FC<BubbleCryptoProps> = ({ onGameOver, onClose }) => {
     // Prepare next color
     nextColorRef.current = Math.floor(Math.random() * COLORS.length);
     shotsFiredRef.current++;
+    if (gameActiveRef.current) soundManager.playShoot();
 
     // Add row every 8 shots
     if (shotsFiredRef.current % 8 === 0) {
@@ -243,6 +251,7 @@ const BubbleCrypto: React.FC<BubbleCryptoProps> = ({ onGameOver, onClose }) => {
                   scoreRef.current += 10;
               });
               setScore(scoreRef.current);
+              soundManager.playPop();
               
               // Drop Floating
               removeFloating();
@@ -332,11 +341,16 @@ const BubbleCrypto: React.FC<BubbleCryptoProps> = ({ onGameOver, onClose }) => {
   };
 
   const handleGameOver = (win: boolean) => {
+    gameActiveRef.current = false;
     setGameOver(true);
     setGameWon(win);
+    if (win) soundManager.playWin();
+    else soundManager.playGameOver();
+    
     if (reqRef.current) cancelAnimationFrame(reqRef.current);
     if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
-    setTimeout(() => {
+    if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+    gameOverTimeoutRef.current = setTimeout(() => {
         onGameOver(scoreRef.current, win);
     }, 1500);
   };
