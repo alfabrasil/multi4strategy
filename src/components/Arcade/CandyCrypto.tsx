@@ -8,7 +8,7 @@ interface CandyCryptoProps {
 }
 
 const BOARD_SIZE = 8;
-const CANDY_TYPES = 5;
+const CANDY_TYPES = 4; // Reduced from 5 for better mobile gameplay
 const TIME_LIMIT = 60; // 1 minute
 const ANIMATION_DURATION = 300;
 
@@ -288,6 +288,7 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
   };
 
   const handleGameOver = (win: boolean) => {
+    if (!gameActiveRef.current) return; // Prevent double call
     gameActiveRef.current = false;
     setGameOver(true);
     setGameWon(win);
@@ -296,9 +297,11 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
 
     if (gameIntervalRef.current) clearInterval(gameIntervalRef.current);
     if (gameOverTimeoutRef.current) clearTimeout(gameOverTimeoutRef.current);
+    
+    // Auto-close after delay, but user can also click close button
     gameOverTimeoutRef.current = setTimeout(() => {
         onGameOver(scoreRef.current, win);
-    }, 1500);
+    }, 3000); // Increased delay to allow reading score
   };
 
   return (
@@ -347,7 +350,13 @@ const CandyCrypto: React.FC<CandyCryptoProps> = ({ onGameOver, onClose }) => {
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm z-30">
                     {gameWon ? <Trophy size={48} className="text-yellow-400 mb-2"/> : <AlertTriangle size={48} className="text-red-500 mb-2"/>}
                     <h2 className="text-3xl font-bold text-white mb-1">{gameWon ? 'LEVEL CLEARED!' : 'GAME OVER'}</h2>
-                    <p className="text-[#39FF14] text-xl">Score: {score}</p>
+                    <p className="text-[#39FF14] text-xl mb-4">Score: {score}</p>
+                    <button 
+                        onClick={() => onGameOver(score, gameWon)}
+                        className="bg-[#39FF14] text-black font-bold px-6 py-2 rounded-full hover:bg-white transition-colors"
+                    >
+                        CONTINUE
+                    </button>
                 </div>
             )}
         </div>

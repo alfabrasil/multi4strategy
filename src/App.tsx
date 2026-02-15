@@ -229,9 +229,9 @@ export default function Multi4StrategyApp() {
             </div>
          </div>
 
-         <div className="grid grid-cols-3 gap-2">
-            {[
-              { label: t.deposited, value: user.deposited, color: 'text-blue-300' },
+        <div className="grid grid-cols-3 gap-2">
+           {[
+              { label: t.deposited, value: user.usdtBalance, color: 'text-blue-300' },
               { label: t.team_earnings, value: user.teamEarnings, color: 'text-purple-300' },
               { label: t.available_withdraw, value: user.usdtBalance, color: 'text-[#39FF14]', highlight: true }
             ].map((item, idx) => (

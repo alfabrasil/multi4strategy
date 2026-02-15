@@ -8,5 +8,15 @@
   { "id": "ru_h1", "label": "ru h1", "url": "/assets/sprites/ru_h1.svg", "format": "svg", "size": "500x500" },
   { "id": "ru_m1", "label": "ru m1", "url": "/assets/sprites/ru_m1.svg", "format": "svg", "size": "500x500" },
   { "id": "us_h1", "label": "us h1", "url": "/assets/sprites/us_h1.svg", "format": "svg", "size": "500x500" },
-  { "id": "us_m1", "label": "us m1", "url": "/assets/sprites/us_m1.svg", "format": "svg", "size": "500x500" }
+  { "id": "us_m1", "label": "us m1", "url": "/assets/sprites/us_m1.svg", "format": "svg", "size": "500x500" },
+  { "id": "ar_h1", "label": "ar h1", "url": "/assets/sprites/ar_h1.svg", "format": "svg", "size": "500x500" },
+  { "id": "ar_m1", "label": "ar m1", "url": "/assets/sprites/ar_m1.svg", "format": "svg", "size": "500x500" },
+  { "id": "jp_h1", "label": "jp h1", "url": "/assets/sprites/jp_h1.svg", "format": "svg", "size": "500x500" },
+  { "id": "jp_m1", "label": "jp m1", "url": "/assets/sprites/jp_m1.svg", "format": "svg", "size": "500x500" },
+  { "id": "fr_h1", "label": "fr h1", "url": "/assets/sprites/fr_h1.svg", "format": "svg", "size": "500x500" },
+  { "id": "fr_m1", "label": "fr m1", "url": "/assets/sprites/fr_m1.svg", "format": "svg", "size": "500x500" },
+  { "id": "ao_h1", "label": "ao h1", "url": "/assets/sprites/ao_h1.svg", "format": "svg", "size": "500x500" },
+  { "id": "ao_m1", "label": "ao m1", "url": "/assets/sprites/ao_m1.svg", "format": "svg", "size": "500x500" },
+  { "id": "br_h1", "label": "br h1", "url": "/assets/sprites/br_h1.svg", "format": "svg", "size": "500x500" },
+  { "id": "br_m1", "label": "br m1", "url": "/assets/sprites/br_m1.svg", "format": "svg", "size": "500x500" }
 ]

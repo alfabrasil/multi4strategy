@@ -23,7 +23,7 @@ export const STRATEGIES = [
 
 export const ARCADE_GAMES = [
   { id: 1, name: 'Pac-Crypto', time: 120, reward: 1000, color: 'bg-yellow-500', description: 'Eat tokens, avoid FUD & SEC!' },
-  { id: 2, name: 'Bubble Fall', time: 60, reward: 500, color: 'bg-blue-500', description: 'Match crypto bubbles!' },
+  { id: 2, name: 'Bubble Fall', time: 120, reward: 500, color: 'bg-blue-500', description: 'Match crypto bubbles!' },
   { id: 3, name: 'Candy Crypto', time: 60, reward: 400, color: 'bg-pink-500', description: 'Swap and match tokens!' },
   { id: 4, name: '2D Platformer', time: 120, reward: 1000, color: 'bg-green-500', description: 'Jump to the moon!' },
 ];
