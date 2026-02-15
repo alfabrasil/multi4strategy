@@ -47,9 +47,9 @@ export const DEFAULT_USER = {
   email: 'investor@m4s.io',
   avatarId: 1,
   isRegistered: false,
-  deposited: 1000.00,
-  teamEarnings: 150.50,
-  usdtBalance: 495.70,
+  deposited: 100.00,
+  teamEarnings: 0.00,
+  usdtBalance: 100.00,
   demoBalance: 10000.00,
   m4sBalance: 12500,
   arcadeCredits: 4,
@@ -64,5 +64,6 @@ export const DEFAULT_USER = {
   lockedAmount: 0,
   accumulatedProfit: 0,
   currentTrades: [] as any[], // Guarda os trades do ciclo atual
+  pnlHistory: [] as any[], // Histórico de PnL global
   lastProfit: 0, // Adicionado para evitar erro de TS
 };

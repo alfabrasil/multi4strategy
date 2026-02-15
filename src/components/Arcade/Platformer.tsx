@@ -466,7 +466,8 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
                 </div>
             )}
         </div>
-        
+
+        <p className="mt-4 text-xs text-gray-500 text-center">Reach the portal at the end!</p>
         {/* Mobile Controls */}
         <div className="mt-6 flex justify-between w-full max-w-md px-8">
             <div className="flex space-x-4">
@@ -494,8 +495,6 @@ const Platformer: React.FC<PlatformerProps> = ({ onGameOver, onClose }) => {
                 onMouseUp={() => handleInput('jump', false)}
             ><ArrowUp className="text-black" size={32}/></button>
         </div>
-        
-        <p className="mt-4 text-xs text-gray-500">Reach the portal at the end!</p>
     </div>
   );
 };

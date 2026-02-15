@@ -30,6 +30,7 @@ import { LANGUAGES, ALL_LANGUAGES } from './i18n';
 import ArcadeScreen from './components/Arcade';
 import WalletScreen from './components/Wallet';
 import BotScreen from './components/Bot';
+import PnLHistory from './components/PnLHistory';
 
 // --- Componente Principal ---
 export default function Multi4StrategyApp() {
@@ -62,6 +63,13 @@ export default function Multi4StrategyApp() {
   // Estado de Notificações
   const [showNotifPanel, setShowNotifPanel] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
+
+  const addNotification = (title: string, msg: string, type: 'success' | 'info' | 'warning' | 'error' = 'info') => {
+    setNotifications(prev => [
+      { id: Date.now(), title, msg, time: 'Just now', type },
+      ...prev
+    ]);
+  };
 
   // Resolve as traduções
   const t = (LANGUAGES as any)[lang] || LANGUAGES['en'];
@@ -285,6 +293,9 @@ export default function Multi4StrategyApp() {
                   </div>
                </div>
             </div>
+
+            {/* Histórico de PnL na Home */}
+            <PnLHistory history={user.pnlHistory || []} />
          </div>
 
          <div className="mt-auto pt-6 text-center">
@@ -601,19 +612,20 @@ export default function Multi4StrategyApp() {
            {activeTab === 'home' && <HomeScreen />}
            {activeTab === 'arcade' && <ArcadeScreen user={user} setUser={setUser} activeGame={activeGame} setActiveGame={setActiveGame} t={t} />}
            {activeTab === '4bot' && <BotScreen 
-              user={user} 
-              setUser={setUser} 
-              botMode={botMode} 
-              setBotMode={setBotMode} 
-              botViewStep={botViewStep} 
-              setBotViewStep={setBotViewStep}
-              botInvestment={botInvestment}
-              setBotInvestment={setBotInvestment}
-              selectedPlan={selectedPlan}
-              setSelectedPlan={setSelectedPlan}
-              t={t}
-              getActiveBalance={getActiveBalance}
-           />}
+             user={user} 
+             setUser={setUser} 
+             botMode={botMode} 
+             setBotMode={setBotMode} 
+             botViewStep={botViewStep} 
+             setBotViewStep={setBotViewStep}
+             botInvestment={botInvestment}
+             setBotInvestment={setBotInvestment}
+             selectedPlan={selectedPlan}
+             setSelectedPlan={setSelectedPlan}
+             t={t}
+             getActiveBalance={getActiveBalance}
+             addNotification={addNotification}
+          />}
            {activeTab === 'wallet' && <WalletScreen user={user} t={t} />}
            {activeTab === 'menu' && <MenuScreen />}
         </main>

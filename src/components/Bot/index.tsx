@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Bot, ArrowRightLeft, Search, Cpu, Zap, RefreshCcw, StopCircle, Check } from 'lucide-react';
 import { PLANS, STRATEGIES } from '../../data/constants';
+import PnLHistory from '../PnLHistory';
 
 interface BotScreenProps {
   user: any;
@@ -15,6 +16,7 @@ interface BotScreenProps {
   setSelectedPlan: React.Dispatch<React.SetStateAction<string>>;
   t: any;
   getActiveBalance: () => number;
+  addNotification?: (title: string, msg: string, type: 'success' | 'info' | 'warning' | 'error') => void;
 }
 
 const BotScreen: React.FC<BotScreenProps> = ({
@@ -29,13 +31,13 @@ const BotScreen: React.FC<BotScreenProps> = ({
   selectedPlan,
   setSelectedPlan,
   t,
-  getActiveBalance
+  getActiveBalance,
+  addNotification
 }) => {
   const CYCLE_DURATION = 24 * 60 * 60; // 24h cycle
   const [viewProfit, setViewProfit] = useState(0);
   const [scanStep, setScanStep] = useState(0);
   const [simulatedTrades, setSimulatedTrades] = useState<any[]>([]);
-  const [pnlHistory, setPnlHistory] = useState<any[]>([]);
   const [cycleProcessingStep, setCycleProcessingStep] = useState<'idle' | 'scan' | 'analysis' | 'exec'>('idle');
 
   useEffect(() => {
@@ -108,7 +110,18 @@ const BotScreen: React.FC<BotScreenProps> = ({
                       profit: `${credit >= 0 ? '+' : '-'}$${Math.abs(credit).toFixed(2)}`,
                       strategy: 'Rebalance'
                     };
-                    setPnlHistory(prev => [pnlEntry, ...prev]);
+                    
+                    setUser((prev: any) => ({
+                       ...prev,
+                       pnlHistory: [pnlEntry, ...(prev.pnlHistory || [])].slice(0, 50) // Keep last 50 entries
+                    }));
+
+                    if (addNotification) {
+                      addNotification('Lucro Recolhido', `+$${credit.toFixed(4)} creditado na carteira ${botMode === 'demo' ? 'DEMO' : 'LIVE'}.`, 'success');
+                      setTimeout(() => {
+                        addNotification('Novo Ciclo', 'Analisando mercado para novas oportunidades...', 'info');
+                      }, 2000);
+                    }
 
                     setViewProfit(0);
                     setCycleProcessingStep('idle');
@@ -255,6 +268,9 @@ const BotScreen: React.FC<BotScreenProps> = ({
                        lastPnLTime: Date.now()
                    };
                 });
+                if (addNotification) {
+                  addNotification('Operação Iniciada', `Valor aplicado: $${investment.toFixed(2)} em ${botMode === 'demo' ? 'DEMO' : 'LIVE'}.`, 'success');
+                }
             }, 3000);
         }, 2000);
      }, 2000);
@@ -489,23 +505,7 @@ const BotScreen: React.FC<BotScreenProps> = ({
              </div>
 
              {/* PnL History Container (New) */}
-             {pnlHistory.length > 0 && (
-                <div className="bg-slate-900/50 rounded-xl border border-white/10 p-4 animate-fade-in">
-                   <h4 className="text-xs font-bold text-gray-400 uppercase mb-3 flex items-center justify-between">
-                      <span>Profit & Loss History</span>
-                      <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">15m Updates</span>
-                   </h4>
-                   <div className="space-y-2 max-h-32 overflow-y-auto pr-1 custom-scrollbar">
-                      {pnlHistory.map((pnl, idx) => (
-                         <div key={idx} className="flex justify-between items-center text-xs border-b border-white/5 pb-1">
-                            <span className="text-gray-500 font-mono text-[10px]">{pnl.time}</span>
-                            <span className="text-gray-300 text-[10px]">{pnl.type || 'Rebalance'}</span>
-                            <span className="text-[#39FF14] font-bold font-mono">{pnl.profit}</span>
-                         </div>
-                      ))}
-                   </div>
-                </div>
-             )}
+             <PnLHistory history={user.pnlHistory || []} />
 
              {/* Rich Trade Simulator */}
              <div className="bg-slate-900/80 rounded-xl border border-white/10 p-4 relative overflow-hidden">
