@@ -36,7 +36,6 @@ const BotScreen: React.FC<BotScreenProps> = ({
   const [scanStep, setScanStep] = useState(0);
   const [simulatedTrades, setSimulatedTrades] = useState<any[]>([]);
   const [pnlHistory, setPnlHistory] = useState<any[]>([]);
-  const [subCycleStart, setSubCycleStart] = useState<number | null>(null);
   const [cycleProcessingStep, setCycleProcessingStep] = useState<'idle' | 'scan' | 'analysis' | 'exec'>('idle');
 
   useEffect(() => {
@@ -256,7 +255,6 @@ const BotScreen: React.FC<BotScreenProps> = ({
                        lastPnLTime: Date.now()
                    };
                 });
-                setSubCycleStart(Date.now());
             }, 3000);
         }, 2000);
      }, 2000);
