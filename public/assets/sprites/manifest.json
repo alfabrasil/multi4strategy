@@ -1,0 +1,13 @@
+[
+  { "id": "cn_h1", "label": "cn h1", "url": "/assets/sprites/rooster_blue.svg", "format": "svg", "size": "500x500" },
+  { "id": "cn_m1", "label": "cn m1", "url": "/assets/sprites/rooster_green.svg", "format": "svg", "size": "500x500" },
+  { "id": "es_h1", "label": "es h1", "url": "/assets/sprites/rooster_red.svg", "format": "svg", "size": "500x500" },
+  { "id": "es_m1", "label": "es m1", "url": "/assets/sprites/rooster_yellow.svg", "format": "svg", "size": "500x500" }
+  { "id": "pt_h1", "label": "pt h1", "url": "/assets/sprites/rooster_red.svg", "format": "svg", "size": "500x500" },
+  { "id": "pt_m1", "label": "pt m1", "url": "/assets/sprites/rooster_yellow.svg", "format": "svg", "size": "500x500" }
+  { "id": "ru_h1", "label": "ru h1", "url": "/assets/sprites/rooster_red.svg", "format": "svg", "size": "500x500" },
+  { "id": "ru_m1", "label": "ru m1", "url": "/assets/sprites/rooster_yellow.svg", "format": "svg", "size": "500x500" }
+  { "id": "us_h1", "label": "us h1", "url": "/assets/sprites/rooster_red.svg", "format": "svg", "size": "500x500" },
+  { "id": "us_m1", "label": "us m1", "url": "/assets/sprites/rooster_yellow.svg", "format": "svg", "size": "500x500" }
+
+]
